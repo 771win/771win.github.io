@@ -230,7 +230,21 @@ function init() {
         d.ry + (isStatic ? 0 : t * d.sy * 0.4),
         d.rz
       );
-      dummy.scale.setScalar(d.scale);
+      // Reuse the outer coins for a short cascade when the gallery changes.
+      if (!isStatic && i % 2 === 0) {
+        const u = (now - lastChange - 63 * (i % 11)) / 2150;
+        const v = Math.max(0, Math.min(1, u));
+        const h = 9 * Math.tan(camera.fov * Math.PI / 360);
+        const side = (i % 4 === 0 ? 1 : -1);
+        const lane = .52 + (i * .137 % .42);
+        const blend = Math.min(1, v * 7, (1-v) * 6);
+        if (blend > .5) {
+          dummy.position.set(side * h * camera.aspect * lane + .15 * Math.sin(v * 6 + i),
+            h * (1.34 - 2.75 * v * (.5 + .5 * v)), 0);
+          dummy.rotation.set(v * 10 + i, v * 5 + i, d.rz + v * 2);
+        }
+        dummy.scale.setScalar(d.scale * (u < 0 || u > 1 ? 1 : Math.abs(2 * blend - 1)));
+      } else dummy.scale.setScalar(d.scale);
       dummy.updateMatrix();
       coins.setMatrixAt(i, dummy.matrix);
     }
@@ -266,6 +280,8 @@ function init() {
   }
 
   let elapsed = 0;
+  let lastChange = 0;
+  window.addEventListener('changegame', () => { lastChange = elapsed; });
   function paused() { return !visible || document.hidden || document.documentElement.hasAttribute("data-still"); }
   function loop(now) {
     if (paused()) { raf = 0; return; }

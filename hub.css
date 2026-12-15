@@ -112,3 +112,30 @@ figcaption{position:absolute;bottom:1%;width:100%;text-align:center;display:grid
 @media(prefers-reduced-motion:reduce){
   html:not([data-play]) * , html:not([data-play]) *::before{animation:none!important;transition:none!important}
 }
+
+/* Cinematic lighting and game gallery */
+@property --light {syntax:'<color>';inherits:true;initial-value:#ff912a}
+@property --tint {syntax:'<color>';inherits:true;initial-value:#ff395d}
+:root{--light:#ff912a;--tint:#ff395d;transition:--tint 1.3s,--light 1.3s}
+.feature::before{content:'';position:absolute;inset:-19%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--light) 12%,var(--tint) 45%,transparent 91%);opacity:.55;filter:blur(20px)}
+.rim{box-shadow:0 0 .2cqw .1cqw #fff1cc,0 0 4cqw var(--light),0 0 14cqw color-mix(in srgb,var(--tint) 46%,transparent)}
+.rim::before{animation-duration:38s}
+.rim::after{animation:spin 16s linear infinite}
+.rays{animation-duration:84s}
+.image{background:radial-gradient(ellipse at 50% 36%,var(--light),var(--tint) 47%,#150811 84%)}
+.feature[data-game]:not([data-game="0"]) .poster{animation:none;object-position:center;transform:none}
+.feature:is([data-game="1"],[data-game="4"]) .poster{object-fit:contain;width:99%;height:86%;margin:auto;filter:drop-shadow(0 2cqw 2cqw #220921af)}
+.feature[data-game="3"] .poster{object-position:70% center}
+.game-label{position:absolute;top:-12%;font:800 clamp(9px,2.3cqw,17px)/1.2 system-ui;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 4px #000,0 2px 10px #000;color:#fff5da;background:#1e080dba;border:1px solid #ffda9669;border-radius:6em;padding:.5em 1.1em}
+.movie span{filter:drop-shadow(0 0 1.3cqw #ffaf3944)}
+.arcade{position:absolute;inset:0;perspective:95cqw}
+.game{position:absolute;top:55%;width:28%;aspect-ratio:1.74;border-radius:2.8cqw;padding:.48cqw;background:linear-gradient(135deg,#fffcbd,#ac6415 36%,#fff2b0 55%,#b9742d);box-shadow:0 1.6cqw 3.4cqw #180518b0,0 0 2cqw #ffd98766}
+.game img{display:block;width:100%;height:100%;object-fit:cover;background:#29132a;border-radius:2.45cqw}
+.game.left{left:-5%;transform:rotateZ(-10deg) rotateY(18deg)}
+.game.right{right:-5%;transform:rotateZ(10deg) rotateY(-18deg)}
+.glints i{animation-duration:2.5s}
+.providers img{animation:drift771 5.2s ease-in-out infinite;filter:drop-shadow(0 4px 6px #110014) drop-shadow(0 0 9px #f9af6633)}
+.providers img:nth-child(2){animation-delay:-1.7s}.providers img:last-child{animation-delay:-3.5s}
+@keyframes drift771{0%,100%{transform:translateY(-4px) rotate(-1.5deg)}50%{transform:translateY(5px) rotate(1.5deg)}}
+@media (max-aspect-ratio:1/1){.game.left{left:-3.5%}.game.right{right:-3.5%}.game{width:26%;top:54%}}
+@media(max-height:640px){.game-label{font-size:8px}}
