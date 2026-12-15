@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Manda Chuva">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ff8544"/><stop offset="1" stop-color="#ff471c"/></linearGradient></defs>
+<path fill="url(#sun)" d="M0 0H512V512H0Z"/>
+<circle cx="256" cy="256" r="223" fill="#151613"/>
+<g transform="translate(27 -6) skewX(-6)">
+<path fill="#fff5da" d="M106 361V178H160L256 265L352 178H406V361H337V273L256 346L175 273V361Z"/>
+<path fill="url(#sun)" d="M256 80L313 140L256 201L199 140Z"/>
+<path fill="#ff642f" d="M169 379H343L317 399H195Z"/></g></svg>
