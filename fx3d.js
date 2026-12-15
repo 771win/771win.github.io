@@ -36,7 +36,7 @@ function init() {
   const warm = new THREE.PointLight(0xff8a1e, 40, 26, 2);
   warm.position.set(4.5, 2.5, 4);
   scene.add(warm);
-  const limeL = new THREE.PointLight(0x9dff3c, 26, 26, 2);
+  const limeL = new THREE.PointLight(0xff3075, 26, 26, 2);
   limeL.position.set(-5, -2, 3);
   scene.add(limeL);
 
@@ -79,10 +79,10 @@ function init() {
   const glowTex = glowTexture();
 
   /* ---------- moedas orbitando (InstancedMesh) ---------- */
-  const COIN_N = window.innerWidth < 700 ? 34 : 64;
+  const COIN_N = window.innerWidth < 700 ? 18 : 38;
   const coinMat = new THREE.MeshStandardMaterial({
     color: 0xffd24a, metalness: 0.95, roughness: 0.18,
-    emissive: 0x7a5000, emissiveIntensity: 0.55,
+    emissive: 0x682a00, emissiveIntensity: 0.55,
   });
   const coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), coinMat, COIN_N);
   coins.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -100,7 +100,7 @@ function init() {
       y: (Math.random() - 0.5) * 6.4,
       yAmp: 0.3 + Math.random() * 0.7,
       yPh: Math.random() * 6.28,
-      scale: 0.6 + Math.random() * 1.25,
+      scale: 0.35 + Math.random() * 0.8,
       rx: Math.random() * 6.28, ry: Math.random() * 6.28, rz: Math.random() * 6.28,
       sx: (Math.random() - 0.5) * 2.2, sy: (Math.random() - 0.5) * 2.6,
       zJit: (Math.random() - 0.5) * 2.4,
@@ -113,7 +113,7 @@ function init() {
   const col = new Float32Array(P_N * 3);
   const pData = [];
   const C = new THREE.Color();
-  const palette = [0xffd24a, 0xffe9a1, 0xa8ff3e, 0x2fe6c3, 0xffb300];
+  const palette = [0xffd24a, 0xffe9a1, 0xff4285, 0x5cefff, 0xffb300];
   for (let i = 0; i < P_N; i++) {
     const x = (Math.random() - 0.5) * 18;
     const y = (Math.random() - 0.5) * 10;

@@ -72,6 +72,7 @@
     button.setAttribute("aria-label", name + " · " + studio);
     const img = new Image();
     img.dataset.src = "assets/games/" + slug + (studio === "PG Soft" ? ".webp" : ".png");
+    if (featured && slug === "fortune-tiger") img.dataset.src = "assets/img/tiger.jpg";
     img.alt = name + " — " + studio;
     img.draggable = false;
     if (!featured) {
@@ -99,6 +100,61 @@
   const featured = [0,4,1,24,2,6,3,8,5];
   const order = featured.concat(GAMES.map((_,i)=>i).filter(i=>!featured.includes(i)));
   order.forEach(i => cf.append(cover(GAMES[i],true)));
+  const strip = document.getElementById("strip");
+  const videoPanel = document.getElementById("dlg-max");
+  const films = [
+    ["fortune-tiger","llAfUFP966Q","ET DO CASSINO"],
+    ["gates-of-olympus","9L6HVN_6nS0","Adam BetsMax"],
+    ["gates-of-olympus-1000","ot64Q9aJHiU","World First"]
+  ];
+  const screen = document.getElementById("screen");
+  const author = document.getElementById("author");
+  const chapters = document.getElementById("chapters");
+  function watch(i) {
+    const [,id,by] = films[i];
+    const player = document.createElement("iframe");
+    player.title = "Vídeo de " + by;
+    player.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
+    player.allow = "fullscreen; picture-in-picture";
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.allowFullscreen = true;
+    screen.replaceChildren(player);
+    const link = document.createElement("a");
+    link.href = "https://www.youtube.com/watch?v=" + id;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Ver no YouTube ↗";
+    author.replaceChildren(document.createTextNode(by),link);
+    Array.from(chapters.children).forEach((button,j)=>button.setAttribute("aria-pressed",i===j));
+  }
+  films.forEach(([slug],i)=>{
+    const button = document.createElement("button");
+    button.textContent = GAMES.find(g=>g[0]===slug)[1];
+    button.addEventListener("click",()=>watch(i));
+    chapters.append(button);
+  });
+  videoPanel.addEventListener("close",()=>screen.replaceChildren());
+  document.querySelector(".films").addEventListener("click",()=>{
+    const idx = films.findIndex(([slug])=>slug===GAMES[order[cur]][0]);
+    watch(Math.max(0,idx));
+  });
+  const previews = order.map((index,i) => {
+    const thumb = document.createElement("button");
+    const [slug,name,studio] = GAMES[index];
+    thumb.setAttribute("aria-label","Exibir " + name);
+    const img = new Image();
+    img.alt = "";
+    img.draggable = false;
+    img.dataset.src = "assets/games/" + slug + (studio === "PG Soft" ? ".webp" : ".png");
+    thumb.append(img);
+    thumb.addEventListener("click",()=>{
+      if (cur === i) return;
+      go(i-cur);
+      startAuto();
+    });
+    strip.append(thumb);
+    return thumb;
+  });
   if (grid) {
     GAMES.forEach((game,i) => {
       const card = cover(game,false);
@@ -186,7 +242,14 @@
     document.documentElement.dataset.studio = GAMES[order[cur]][2] === "PG Soft" ? "pg" : "other";
     var n = cards.length;
     if (!n) return;
-    var vis = 2; // cards visiveis para cada lado
+    const first = Math.min(Math.max(0,cur-2),n-5);
+    previews.forEach((el,i)=>{
+      el.hidden = i<first || i>=first+5;
+      el.setAttribute("aria-pressed",i===cur);
+      if (!el.hidden && !el.firstChild.hasAttribute("src")) el.firstChild.src = el.firstChild.dataset.src;
+    });
+    document.querySelector(".hx-stage").style.setProperty("--cast",["#ff9a32","#6eb3ff","#e887ff","#ff6536","#31dbed","#ff88ab"][cur%6]);
+    var vis = 1; // cards visiveis para cada lado
     cards.forEach(function (card, i) {
       var off = wrapOffset(i - cur, n);
       var abs = Math.abs(off);
@@ -228,7 +291,7 @@
     stopAuto();
     if (stopped || !cards.length) return;
     autoTimer = window.setInterval(function () {
-      if (!dragging && !cf.matches(":hover, :focus-within") && !document.hidden && !dialogs.some(function (d) { return d.open; })) go(1);
+      if (!dragging && !cf.parentElement.matches(":hover, :focus-within") && !document.hidden && !dialogs.some(function (d) { return d.open; })) go(1);
     }, 5600);
   }
   function stopAuto() {
@@ -269,6 +332,21 @@
       if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
     });
 
+    const stage = cf.parentElement;
+    cf.addEventListener("pointermove", e=>{
+      if (stopped || e.pointerType!=="mouse") return;
+      const box = cf.getBoundingClientRect();
+      const dx = (e.clientX-box.left)/box.width-.5;
+      const dy = (e.clientY-box.top)/box.height-.5;
+      stage.style.setProperty("--rx",(-dy*8)+"deg");
+      stage.style.setProperty("--ry-card",(dx*10)+"deg");
+      stage.style.setProperty("--spot",(50+dx*90)+"%");
+    });
+    function resetDepth() {
+      for(const prop of ["--rx","--ry-card","--spot"]) stage.style.removeProperty(prop);
+    }
+    cf.addEventListener("pointerleave",resetDepth);
+    window.addEventListener("motionchange",resetDepth);
     // swipe / drag
     var startX = null;
     var dragging = false;
