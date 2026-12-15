@@ -248,7 +248,7 @@
       el.setAttribute("aria-pressed",i===cur);
       if (!el.hidden && !el.firstChild.hasAttribute("src")) el.firstChild.src = el.firstChild.dataset.src;
     });
-    document.querySelector(".hx-stage").style.setProperty("--cast",["#ff9a32","#6eb3ff","#e887ff","#ff6536","#31dbed","#ff88ab"][cur%6]);
+    document.documentElement.style.setProperty("--cast",["#ff9a32","#6eb3ff","#e887ff","#ff6536","#31dbed","#ff88ab"][cur%6]);
     var vis = 1; // cards visiveis para cada lado
     cards.forEach(function (card, i) {
       var off = wrapOffset(i - cur, n);
@@ -272,8 +272,8 @@
       card.style.setProperty("--op", op.toFixed(2));
       card.style.zIndex = String(10 - abs);
       card.classList.toggle("is-active", off === 0);
-      card.setAttribute("aria-hidden", hidden ? "true" : "false");
-      card.disabled = hidden;
+      card.setAttribute("aria-hidden", String(off !== 0));
+      card.disabled = off !== 0;
       card.tabIndex = off === 0 ? 0 : -1;
       card.setAttribute("aria-current", String(!off));
     });
@@ -333,6 +333,17 @@
     });
 
     const stage = cf.parentElement;
+    const root = document.documentElement;
+    let pointerFrame;
+    window.addEventListener("pointermove", e=>{
+      if (stopped || pointerFrame || e.pointerType !== "mouse") return;
+      pointerFrame = requestAnimationFrame(()=>{
+        pointerFrame = 0;
+        if (stopped) return;
+        root.style.setProperty("--dx", (e.clientX/innerWidth-.5).toFixed(3));
+        root.style.setProperty("--dy", (e.clientY/innerHeight-.5).toFixed(3));
+      });
+    },{passive:true});
     cf.addEventListener("pointermove", e=>{
       if (stopped || e.pointerType!=="mouse") return;
       const box = cf.getBoundingClientRect();
@@ -343,6 +354,7 @@
       stage.style.setProperty("--spot",(50+dx*90)+"%");
     });
     function resetDepth() {
+      if (stopped) {root.style.removeProperty("--dx");root.style.removeProperty("--dy");}
       for(const prop of ["--rx","--ry-card","--spot"]) stage.style.removeProperty(prop);
     }
     cf.addEventListener("pointerleave",resetDepth);

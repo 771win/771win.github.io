@@ -18,7 +18,7 @@
   <link rel="preload" as="font" type="font/ttf" href="radar/anton.ttf" crossorigin>
   <link rel="preload" as="image" href="assets/img/gemini-casino-keyart.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/tiger.jpg">
-  <link rel="stylesheet" href="hub.css?v=2">
+  <link rel="stylesheet" href="hub.css?v=3">
   <script src="config.js"></script>
   <noscript><style>[data-cta]{pointer-events:none;opacity:.55}</style></noscript>
 </head>
@@ -30,7 +30,7 @@
     <!-- fundo: key art gerada (Nano Banana 3) + canvas 3D + camadas de luz -->
     <div class="hx-bg" aria-hidden="true">
       <img class="hx-keyart" id="hx-keyart" src="assets/img/gemini-casino-keyart.jpg" alt="" width="1344" height="756" fetchpriority="high" decoding="async">
-      <div class="hx-beam"></div>
+      <div class="hx-beam"></div><div class="rays"></div>
     </div>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="hx-vignette" aria-hidden="true"></div>
@@ -39,12 +39,12 @@
     <!-- CENTRO -->
     <main class="hx-main" id="conteudo">
       <section class="hx-copy" aria-labelledby="hx-title">
-        <p class="hx-eyebrow"><i aria-hidden="true"></i>18+ · Publicidade de afiliado</p>
+        <p class="hx-eyebrow"><strong>18+</strong> Publicidade de afiliado</p>
         <h1 id="hx-title">
           <span class="hx-l1">Manda</span>
           <span class="hx-l2">Chuva.</span>
         </h1>
-        <p class="hx-lead">A Manda Chuva pode receber comissão pela indicação. <strong>Apostar envolve risco de perda.</strong></p>
+        <p class="hx-lead">Podemos receber comissão pela indicação. <strong>Apostar envolve risco de perda.</strong></p>
         <div class="hx-ctas">
           <a class="hx-cta" data-cta target="_blank" rel="noopener sponsored">
             <span>Abrir a BBB5</span>
@@ -56,11 +56,16 @@
           </button>
         </div>
 
-        <p class="origin">Destino externo <span>↗</span> <b id="destination"></b></p>
+        <div class="origin"><b id="destination"></b><span>·</span><button class="foot-info" data-open="dlg-info">Jogo responsável</button></div>
       </section>
 
       <!-- COVERFLOW 3D com capas oficiais -->
       <section class="hx-stage" aria-label="Jogos em destaque (arraste ou use as setas)">
+      <div class="brand-line" role="group" aria-label="Filtrar catálogo por provedora">
+        <button data-studio="PG Soft" data-open="dlg-jogos"><img src="assets/games/provider-pgsoft.png" alt="PG Soft"><span>04</span></button>
+        <button data-studio="Pragmatic Play" data-open="dlg-jogos"><img src="assets/games/provider-pragmatic-play.png" alt="Pragmatic Play"><span>20</span></button>
+        <button data-studio="Play'n GO" data-open="dlg-jogos"><img src="assets/games/provider-playngo.webp" alt="Play’n GO"><span>05</span></button>
+      </div>
         <div class="dial" aria-hidden="true"></div>
         <div class="cf" id="cf" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Jogos em destaque">
         </div>
@@ -74,23 +79,11 @@
           <button type="button" class="cf-arrow" id="cf-next" aria-label="Próximo jogo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
           </button>
-          <button class="films" type="button" data-open="dlg-max"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z" fill="currentColor"/></svg> Ver giros</button>
+          <button class="films" type="button" data-open="dlg-max"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z" fill="currentColor"/></svg> Vídeos de giros</button>
         </div>
       </section>
     </main>
 
-    <!-- RODAPE FINO -->
-    <footer class="hx-foot">
-      <div class="brand-line" aria-label="Filtrar catálogo por provedora">
-        <button data-studio="PG Soft" data-open="dlg-jogos"><img src="assets/games/provider-pgsoft.png" alt="PG Soft"><span>04</span></button><i></i>
-        <button data-studio="Pragmatic Play" data-open="dlg-jogos"><img src="assets/games/provider-pragmatic-play.png" alt="Pragmatic Play"><span>20</span></button><i></i>
-        <button data-studio="Play'n GO" data-open="dlg-jogos"><img src="assets/games/provider-playngo.webp" alt="Play’n GO"><span>05</span></button>
-      </div>
-      <div class="hx-baseline">
-        <p class="hx-legal">18+ · Publicidade de afiliado · Apostas não são investimento.</p>
-        <button class="foot-info" data-open="dlg-info">Jogo responsável e transparência ↗</button>
-      </div>
-    </footer>
   </div>
 
   <!-- DIALOG: JOGOS -->
@@ -140,7 +133,7 @@
     </div>
   </dialog>
 
-  <script src="hub.js?v=2" defer></script>
-  <script type="module" src="fx3d.js?v=2"></script>
+  <script src="hub.js?v=3" defer></script>
+  <script type="module" src="fx3d.js?v=3"></script>
 </body>
 </html>

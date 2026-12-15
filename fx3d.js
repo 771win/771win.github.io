@@ -29,7 +29,7 @@ function init() {
   camera.position.set(0, 0, 9);
 
   /* ---------- luzes ---------- */
-  scene.add(new THREE.HemisphereLight(0xfff1cd, 0x05100a, 0.7));
+  scene.add(new THREE.HemisphereLight(0xfff1cd, 0x3c073a, 0.7));
   const key = new THREE.DirectionalLight(0xffdf9c, 2.4);
   key.position.set(4, 5, 8);
   scene.add(key);
@@ -46,14 +46,14 @@ function init() {
     c.width = 512; c.height = 256;
     const g = c.getContext("2d");
     const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, "#081c12");
-    gr.addColorStop(0.45, "#12351f");
+    gr.addColorStop(0, "#331533");
+    gr.addColorStop(0.45, "#92264e");
     gr.addColorStop(0.52, "#ffcf5c");
     gr.addColorStop(0.62, "#3a2206");
     gr.addColorStop(1, "#030a07");
     g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
     g.fillStyle = "rgba(255,240,200,.95)"; g.fillRect(70, 50, 50, 36); g.fillRect(330, 40, 36, 26);
-    g.fillStyle = "rgba(168,255,62,.9)"; g.fillRect(412, 70, 28, 24);
+    g.fillStyle = "rgba(255,74,92,.9)"; g.fillRect(412, 70, 28, 24);
     const tex = new THREE.CanvasTexture(c);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -80,11 +80,25 @@ function init() {
 
   /* ---------- moedas orbitando (InstancedMesh) ---------- */
   const COIN_N = window.innerWidth < 700 ? 18 : 38;
-  const coinMat = new THREE.MeshStandardMaterial({
-    color: 0xffd24a, metalness: 0.95, roughness: 0.18,
-    emissive: 0x682a00, emissiveIntensity: 0.55,
-  });
-  const coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), coinMat, COIN_N);
+  // Marca cunhada em relevo, reutilizada em todas as fichas.
+  const stamp = document.createElement("canvas");
+  stamp.width = stamp.height = 256;
+  const ink = stamp.getContext("2d");
+  ink.fillStyle="#82725d"; ink.fillRect(0,0,256,256);
+  ink.strokeStyle="#ffefbc"; ink.lineWidth=6;
+  for (const r of [118,98]) {
+    ink.beginPath();ink.arc(128,128,r,0,Math.PI*2);ink.stroke();
+  }
+  ink.save(); ink.translate(128,128); ink.fillStyle="#fff7cf";
+  for (let k=0;k<44;k++) { ink.rotate(Math.PI/22);ink.fillRect(-2,-112,4,8); }
+  ink.restore();
+  ink.fillStyle="#fff4d0";
+  ink.fill(new Path2D("M56 177V91H81L128 132L175 91H200V177H168V140L128 174L88 140V177ZM128 55L155 83L128 110L101 83Z"));
+  const imprint=new THREE.CanvasTexture(stamp);
+  const coinMat=new THREE.MeshStandardMaterial({map:imprint,bumpMap:imprint,bumpScale:.055,
+    color:0xffcb70,metalness:.73,roughness:.32,emissive:0x6c300b,emissiveIntensity:.42});
+  const rim = new THREE.MeshStandardMaterial({color:0xe79536,metalness:.86,roughness:.32});
+  const coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.22,.044,40),[rim,coinMat,coinMat],COIN_N);
   coins.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   coins.frustumCulled = false;
   scene.add(coins);
@@ -100,7 +114,7 @@ function init() {
       y: (Math.random() - 0.5) * 6.4,
       yAmp: 0.3 + Math.random() * 0.7,
       yPh: Math.random() * 6.28,
-      scale: 0.35 + Math.random() * 0.8,
+      scale: 0.43 + Math.random() * 0.92,
       rx: Math.random() * 6.28, ry: Math.random() * 6.28, rz: Math.random() * 6.28,
       sx: (Math.random() - 0.5) * 2.2, sy: (Math.random() - 0.5) * 2.6,
       zJit: (Math.random() - 0.5) * 2.4,
