@@ -79,7 +79,7 @@ function init() {
   const glowTex = glowTexture();
 
   /* ---------- moedas orbitando (InstancedMesh) ---------- */
-  const COIN_N = window.innerWidth < 700 ? 18 : 38;
+  const COIN_N = window.innerWidth < 700 ? 14 : 30;
   // Marca cunhada em relevo, reutilizada em todas as fichas.
   const stamp = document.createElement("canvas");
   stamp.width = stamp.height = 256;
@@ -157,7 +157,7 @@ function init() {
   /* ---------- brilhos grandes de fundo ---------- */
   const glows = new THREE.Group();
   scene.add(glows);
-  const glowColors = [0xffb300, 0xa8ff3e, 0xff8a1e, 0x2fe6c3, 0xffd24a, 0xffb300];
+  const glowColors = [0xffb300, 0xe33371, 0xff8a1e, 0xff6850, 0xffd24a, 0xffb300];
   for (let i = 0; i < 6; i++) {
     const m = new THREE.SpriteMaterial({
       map: glowTex, color: glowColors[i], transparent: true,
@@ -175,7 +175,7 @@ function init() {
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
