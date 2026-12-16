@@ -5,7 +5,7 @@
    ponteiro.
    ============================================================ */
 
-import * as THREE from "./vendor/three.module.min.js";
+import * as THREE from "./vendor/three.module.min.js?v=10";
 
 const canvas = document.getElementById("fx");
 
@@ -189,7 +189,7 @@ function init() {
   const hues = [0xff4347,0x6684ff,0x16dfff,0xe85b9a,0xff802e].map(hex=>new THREE.Color(hex));
   const disc = document.querySelector('.medallion');
   const anchor = new THREE.Vector3();
-  let radius=1, targetHue=hues[+document.documentElement.dataset.game]||hues[0];
+  let radius=1;
   function measure() {
     const box=disc.getBoundingClientRect();
     const half=9*Math.tan(camera.fov*Math.PI/360);
@@ -242,8 +242,8 @@ function init() {
     const px = isStatic ? 0 : ptr.x;
     const py = isStatic ? 0 : ptr.y;
 
-    const since=Math.max(0,(now-lastChange)*.001);
-    const surge=Math.exp(-since*1.2);
+    const since=t;
+    const surge=Math.exp(-since*1.2)+.2*Math.sin(t*.85);
     const sweep=Math.sin(t*.52);
     camera.position.set(.48*px+.42*sweep,-.36*py+.3*Math.cos(t*.63),
       9+.52*Math.cos(t*.73)+.88*surge);
@@ -252,12 +252,14 @@ function init() {
     gate.rotation.z=t*.22;
     rings.forEach((band,i)=>{
       const theta=t*.52+i*Math.PI*2/3;
-      const orbit=1.075+.056*i+.017*Math.sin(theta)+.076*surge;
+      const orbit=1.48+.14*i+.032*Math.sin(theta)+.076*surge;
       band.scale.setScalar(radius*orbit);
       band.rotation.set(.17*Math.cos(theta),.26*Math.sin(theta),0);
       band.position.z=.23*Math.sin(theta*.78);
     });
-    limeL.color.lerp(targetHue,Math.min(1,dt*3));
+    const colorStep=t/4.2;
+    const tone=Math.floor(colorStep)%hues.length;
+    limeL.color.copy(hues[tone]).lerp(hues[(tone+1)%hues.length],.5-.5*Math.cos(Math.PI*(colorStep%1)));
     limeL.position.set(anchor.x + Math.sin(t*1.1)*radius*1.2,anchor.y+Math.cos(t*.86)*radius,1.25);
     warm.position.x=anchor.x+Math.cos(t*.83)*radius;
     warm.position.y=anchor.y+Math.sin(t*.83)*radius;
@@ -281,7 +283,7 @@ function init() {
         const phase=(t*(.115+.013*(i%5))+i*.618034)%1;
         const a=d.ang0+phase*2.75+t*.16;
         const z=-7.5+phase*13.3;
-        const lane=(1.06+.36*phase+.18*Math.sin(i))*radius;
+        const lane=(1.35+.48*phase+.28*Math.sin(i))*radius;
         const depth=(9-z)/9;
         dummy.position.set(anchor.x*depth+Math.cos(a)*lane,
           anchor.y*depth+Math.sin(a)*lane,z);
@@ -332,7 +334,7 @@ function init() {
     });
 
     // luzes pulsando
-    const pulse = Math.max(0,1-(now-lastChange)/1550);
+    const pulse = .5 + .5*Math.cos(t*1.72);
     warm.intensity = 36 + Math.sin(t * 0.8) * 10 + pulse*18;
     limeL.intensity = 22 + Math.sin(t * 0.7 + 1.2) * 8;
     renderer.toneMappingExposure = 1.25;
@@ -341,8 +343,6 @@ function init() {
   }
 
   let elapsed = 0;
-  let lastChange = 0;
-  window.addEventListener('changegame', () => { lastChange = elapsed; targetHue=hues[+document.documentElement.dataset.game]||hues[0]; });
   function paused() { return !visible || document.hidden || document.documentElement.hasAttribute("data-idle") || document.documentElement.hasAttribute("data-still"); }
   function loop(now) {
     if (paused()) { raf = 0; return; }
