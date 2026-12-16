@@ -8,7 +8,7 @@
   <title>771 · Manda Chuva — 18+</title>
   <meta name="description" content="Galeria de jogos da 771. Publicidade de afiliado da BBB5 para maiores de 18 anos. Apostar envolve risco de perda.">
   <meta property="og:title" content="771 · Manda Chuva — 18+">
-  <meta property="og:description" content="Publicidade de afiliado. Imagens ilustrativas. Apostas envolvem risco de perda.">
+  <meta property="og:description" content="Publicidade de afiliado. Arte ilustrativa. Apostas envolvem risco de perda.">
   <meta property="og:image" content="https://771win.github.io/assets/img/tiger.jpg">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
@@ -16,15 +16,16 @@
   <link rel="canonical" href="./">
   <link rel="preload" as="font" type="font/woff2" href="radar/anton-latin.woff2" crossorigin>
   <link rel="preload" href="assets/img/fortune-hd.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="hub.css?v=8">
+  <link rel="stylesheet" href="hub.css?v=9">
   <script src="config.js" defer></script>
-  <script src="hub.js?v=8" defer></script>
+  <script src="hub.js?v=9" defer></script>
 </head>
 <body>
   <a class="skip" href="#principal">Ir ao conteúdo</a>
   <div class="stage">
     <div class="backdrop" aria-hidden="true"></div>
     <canvas id="fx" aria-hidden="true"></canvas>
+
     <header class="mast">
       <img class="logo" alt="771" src="radar/771.svg" width="151" height="68">
       <span class="ad">Publicidade de afiliado</span>
@@ -38,10 +39,12 @@
       <h1 translate="no">Manda <em>Chuva<span>.</span></em></h1>
       <section class="gallery" aria-label="Galeria de jogos" aria-roledescription="carrossel">
         <div class="medallion">
-          <div class="shine"></div><div class="bezel"></div>
+          <div class="shine"></div><div class="bezel" aria-hidden="true"><span></span></div>
           <div class="scene">
-            <img id="poster" src="assets/img/fortune-hd.webp" width="1686" height="1192" alt="Fortune Tiger, da PG Soft" fetchpriority="high">
+            <img id="poster" class="art current" data-art="0" src="assets/img/fortune-hd.webp" width="1686" height="1192" alt="Fortune Tiger, da PG Soft" fetchpriority="high">
+            <div class="veil" aria-hidden="true"></div>
           </div>
+          <div class="reflections" aria-hidden="true"></div>
           <span class="glint" aria-hidden="true"></span>
           <div class="titleplate">
             <div class="studio" translate="no">PG Soft</div>
@@ -68,7 +71,7 @@
         <noscript>Ative o JavaScript para explorar a galeria e ver os detalhes.</noscript>
       </div>
     </main>
-    <footer><span>Imagens ilustrativas</span><i aria-hidden="true"></i><span>Sem prêmio real</span></footer>
+    <footer><span>Arte ilustrativa</span><i aria-hidden="true"></i><span>Sem prêmio real</span></footer>
   </div>
   <dialog id="info" aria-labelledby="label" aria-describedby="explain" closedby="any">
     <form method="dialog"><button class="close" aria-label="Fechar" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button></form>

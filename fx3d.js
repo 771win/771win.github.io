@@ -79,7 +79,7 @@ function init() {
   const glowTex = glowTexture();
 
   /* ---------- moedas orbitando (InstancedMesh) ---------- */
-  const COIN_N = window.innerWidth < 700 ? 14 : 30;
+  const COIN_N = window.innerWidth < 700 ? 26 : 48;
   // Marca cunhada em relevo, reutilizada em todas as fichas.
   const stamp = document.createElement("canvas");
   stamp.width = stamp.height = 256;
@@ -93,7 +93,12 @@ function init() {
   for (let k=0;k<44;k++) { ink.rotate(Math.PI/22);ink.fillRect(-2,-112,4,8); }
   ink.restore();
   ink.fillStyle="#fff4d0";
-  ink.fill(new Path2D("M56 177V91H81L128 132L175 91H200V177H168V140L128 174L88 140V177ZM128 55L155 83L128 110L101 83Z"));
+  ink.save();
+  ink.font="italic 900 86px sans-serif";
+  ink.textAlign="center";
+  ink.textBaseline="middle";
+  ink.fillText("771",126,132,162);
+  ink.restore();
   const imprint=new THREE.CanvasTexture(stamp);
   const coinMat=new THREE.MeshStandardMaterial({map:imprint,bumpMap:imprint,bumpScale:.055,
     color:0xffcb70,metalness:.73,roughness:.32,emissive:0x6c300b,emissiveIntensity:.42});
@@ -171,17 +176,42 @@ function init() {
     glows.add(s);
   }
 
+  // Three nested bands share one mesh. The camera looks into the centre of the gallery.
+  const gate = new THREE.Group();
+  const ringShape = new THREE.TorusGeometry(1, .0065, 6, 112);
+  const brass = new THREE.MeshStandardMaterial({color:0xffbe54, metalness:.88, roughness:.24, emissive:0x5b3108});
+  const rings = [0,1,2].map(()=>{
+    const band = new THREE.Mesh(ringShape,brass);
+    gate.add(band);
+    return band;
+  });
+  scene.add(gate);
+  const hues = [0xff4347,0x6684ff,0x16dfff,0xe85b9a,0xff802e].map(hex=>new THREE.Color(hex));
+  const disc = document.querySelector('.medallion');
+  const anchor = new THREE.Vector3();
+  let radius=1, targetHue=hues[+document.documentElement.dataset.game]||hues[0];
+  function measure() {
+    const box=disc.getBoundingClientRect();
+    const half=9*Math.tan(camera.fov*Math.PI/360);
+    anchor.set((2*(box.x+box.width/2)/innerWidth-1)*half*camera.aspect,
+      (1-2*(box.y+box.height/2)/innerHeight)*half,0);
+    radius=box.width*half/innerHeight;
+  }
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(disc);
+  document.fonts?.ready.then(measure);
+
   /* ---------- ajuste / camera ---------- */
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(2100000 / (w*h)));
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // afasta um pouco no mobile para o campo nao ficar gigante
     camera.fov = w < 700 ? 50 : 42;
     camera.updateProjectionMatrix();
+    measure();
   }
   resize();
   window.addEventListener("resize", resize);
@@ -212,10 +242,27 @@ function init() {
     const px = isStatic ? 0 : ptr.x;
     const py = isStatic ? 0 : ptr.y;
 
-    camera.position.x = px * 0.9 + Math.sin(t * 0.12) * 0.25;
-    camera.position.y = -py * 0.55 + Math.cos(t * 0.1) * 0.15;
-    camera.lookAt(px * 0.35, -py * 0.2, 0);
-
+    const since=Math.max(0,(now-lastChange)*.001);
+    const surge=Math.exp(-since*1.2);
+    const sweep=Math.sin(t*.52);
+    camera.position.set(.48*px+.42*sweep,-.36*py+.3*Math.cos(t*.63),
+      9+.52*Math.cos(t*.73)+.88*surge);
+    camera.lookAt(px*.19,-py*.12,0);
+    gate.position.copy(anchor);
+    gate.rotation.z=t*.22;
+    rings.forEach((band,i)=>{
+      const theta=t*.52+i*Math.PI*2/3;
+      const orbit=1.075+.056*i+.017*Math.sin(theta)+.076*surge;
+      band.scale.setScalar(radius*orbit);
+      band.rotation.set(.17*Math.cos(theta),.26*Math.sin(theta),0);
+      band.position.z=.23*Math.sin(theta*.78);
+    });
+    limeL.color.lerp(targetHue,Math.min(1,dt*3));
+    limeL.position.set(anchor.x + Math.sin(t*1.1)*radius*1.2,anchor.y+Math.cos(t*.86)*radius,1.25);
+    warm.position.x=anchor.x+Math.cos(t*.83)*radius;
+    warm.position.y=anchor.y+Math.sin(t*.83)*radius;
+    // Travelling coins pass through three planes, fading into the next orbit at the edge.
+    const halfFov = Math.tan(camera.fov * Math.PI / 360);
     // moedas
     for (let i = 0; i < COIN_N; i++) {
       const d = coinData[i];
@@ -230,20 +277,25 @@ function init() {
         d.ry + (isStatic ? 0 : t * d.sy * 0.4),
         d.rz
       );
-      // Reuse the outer coins for a short cascade when the gallery changes.
       if (!isStatic && i % 2 === 0) {
-        const u = (now - lastChange - 63 * (i % 11)) / 2150;
-        const v = Math.max(0, Math.min(1, u));
-        const h = 9 * Math.tan(camera.fov * Math.PI / 360);
-        const side = (i % 4 === 0 ? 1 : -1);
-        const lane = .52 + (i * .137 % .42);
-        const blend = Math.min(1, v * 7, (1-v) * 6);
-        if (blend > .5) {
-          dummy.position.set(side * h * camera.aspect * lane + .15 * Math.sin(v * 6 + i),
-            h * (1.34 - 2.75 * v * (.5 + .5 * v)), 0);
-          dummy.rotation.set(v * 10 + i, v * 5 + i, d.rz + v * 2);
-        }
-        dummy.scale.setScalar(d.scale * (u < 0 || u > 1 ? 1 : Math.abs(2 * blend - 1)));
+        const phase=(t*(.115+.013*(i%5))+i*.618034)%1;
+        const a=d.ang0+phase*2.75+t*.16;
+        const z=-7.5+phase*13.3;
+        const lane=(1.06+.36*phase+.18*Math.sin(i))*radius;
+        const depth=(9-z)/9;
+        dummy.position.set(anchor.x*depth+Math.cos(a)*lane,
+          anchor.y*depth+Math.sin(a)*lane,z);
+        dummy.rotation.set(1.34+phase*6+i,phase*7+i,d.rz+t*.4);
+        dummy.scale.setScalar(d.scale*(.6+phase*.64)*Math.min(1,phase*6,(1-phase)*6));
+      } else if (!isStatic && i % 4 === 1) {
+        const v=((t*.23)+i*.327)%1;
+        const h = camera.position.z*halfFov;
+        const side = (i % 8 === 1 ? 1 : -1);
+        const lane = .61 + (i*.137 % .35);
+        dummy.position.set(side*h*camera.aspect*lane+.20*Math.sin(v*6+i),
+          h*(1.4-2.9*v*(.51+.49*v)),0);
+        dummy.rotation.set(v*10+i,v*5+i,d.rz+v*2);
+        dummy.scale.setScalar(d.scale*Math.min(1,v*9,(1-v)*9));
       } else dummy.scale.setScalar(d.scale);
       dummy.updateMatrix();
       coins.setMatrixAt(i, dummy.matrix);
@@ -259,6 +311,14 @@ function init() {
       if (y > 6) y -= 12;
       p[i * 3] = d.x + Math.sin(t * 0.4 + d.ph) * d.sway;
       p[i * 3 + 1] = y;
+      if (!isStatic && i%3===0) {
+        const v=(t*d.speed*.52 + .03*d.ph + i*.38196)%1;
+        const az=d.ph+.25*t;
+        const dist=radius*(.82+(i%17)*.042+v*v*.85);
+        p[i*3]=anchor.x*(1.4-v)+Math.cos(az)*dist;
+        p[i*3+1]=anchor.y*(1.4-v)+Math.sin(az)*dist;
+        p[i*3+2]=-5+v*11;
+      }
     }
     pGeo.attributes.position.needsUpdate = true;
     pMat.opacity = isStatic ? 0.7 : 0.62 + Math.sin(t * 1.4) * 0.14;
@@ -272,7 +332,8 @@ function init() {
     });
 
     // luzes pulsando
-    warm.intensity = 36 + Math.sin(t * 0.8) * 10;
+    const pulse = Math.max(0,1-(now-lastChange)/1550);
+    warm.intensity = 36 + Math.sin(t * 0.8) * 10 + pulse*18;
     limeL.intensity = 22 + Math.sin(t * 0.7 + 1.2) * 8;
     renderer.toneMappingExposure = 1.25;
 
@@ -281,11 +342,11 @@ function init() {
 
   let elapsed = 0;
   let lastChange = 0;
-  window.addEventListener('changegame', () => { lastChange = elapsed; });
+  window.addEventListener('changegame', () => { lastChange = elapsed; targetHue=hues[+document.documentElement.dataset.game]||hues[0]; });
   function paused() { return !visible || document.hidden || document.documentElement.hasAttribute("data-idle") || document.documentElement.hasAttribute("data-still"); }
   function loop(now) {
     if (paused()) { raf = 0; return; }
-    if (now - last < (innerWidth < 760 ? 32 : 16)) {
+    if (now - last < (innerWidth < 760 ? 31 : 16)) {
       raf = requestAnimationFrame(loop);
       return;
     }
