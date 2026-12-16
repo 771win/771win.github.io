@@ -282,7 +282,7 @@ function init() {
   let elapsed = 0;
   let lastChange = 0;
   window.addEventListener('changegame', () => { lastChange = elapsed; });
-  function paused() { return !visible || document.hidden || document.documentElement.hasAttribute("data-still"); }
+  function paused() { return !visible || document.hidden || document.documentElement.hasAttribute("data-idle") || document.documentElement.hasAttribute("data-still"); }
   function loop(now) {
     if (paused()) { raf = 0; return; }
     if (now - last < (innerWidth < 760 ? 32 : 16)) {
