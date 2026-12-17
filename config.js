@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
   instagramHandle: "@famosinhoescalado9",
   tiktok: "https://www.tiktok.com/@famosinhoescalado",
   tiktokHandle: "@famosinhoescalado",
-  affiliate: "https://bbb5003.com/?pid=4131678945&fromPage=AGENCY_ONE",
+  affiliate: "https://bbb5005.com/?pid=4131678945&fromPage=AGENCY_ONE",
   affiliateTag: "Acesso indicado",
   affiliateLabel: "Acessar plataforma",
   affiliateDesc: "Link de afiliado identificado · joga com responsabilidade",
